@@ -1,0 +1,16 @@
+echo "🔍 Checking Prettier formatting..."
+
+npm run format:check
+
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "❌ Prettier check failed! Some files are not properly formatted."
+  echo ""
+  echo "💡 Hint: Run 'npm run format' to auto-fix formatting issues."
+  echo ""
+  exit 1
+fi
+
+echo "✅ Prettier check passed!"
+exit 0
+

@@ -1,0 +1,17 @@
+{
+  "hello": "هاي",
+  "open": "افتح",
+  "home": "الرئيسية",
+  "deletedSuccessfully": "تم الحذف ينجاح !",
+  "addedSuccessfully": "تمت الاضافة بنجاح!",
+  "updatedSuccessfully": "تم التحديث بنجاح!",
+  "language": "اللغة",
+  "mode": "الوضع",
+  "color": "اللون",
+  "lastDays": "Last {{ count }} days",
+  "today": "اليوم",
+  "atLeast8Character": "8 احرف على الاقل",
+  "containsAnUpperCase": "Contains an uppercase letter",
+  "containsANumber": "Contains a number",
+  "containsASymbol": "Contains a symbol"
+}

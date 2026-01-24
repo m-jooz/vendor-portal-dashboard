@@ -1,0 +1,18 @@
+{
+  "login_title": "Login",
+  "hello": "Hello",
+  "open": "Open",
+  "home": "Home",
+  "deletedSuccessfully": "Deleted successfully!",
+  "addedSuccessfully": "Added successfully!",
+  "updatedSuccessfully": "Updated successfully!",
+  "language": "Language",
+  "mode": "Mode",
+  "color": "Color",
+  "lastDays": "Last {{ count }} days",
+  "today": "Today",
+  "atLeast8Character": "At Least 8 Character",
+  "containsAnUpperCase": "Contains an uppercase letter",
+  "containsANumber": "Contains a number",
+  "containsASymbol": "Contains a symbol"
+}

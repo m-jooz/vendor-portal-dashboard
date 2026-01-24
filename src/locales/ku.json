@@ -1,0 +1,17 @@
+{
+  "hello": "کوی",
+  "open": "ببەوە",
+  "home": "ماڵەوە",
+  "deletedSuccessfully": "بەسەرکەوتووی سڕایەوە!",
+  "addedSuccessfully": "بەسەرکەوتووی زیادکرا!",
+  "updatedSuccessfully": "بەسەرکەوتووی نوێکرایەوە!",
+  "language": "زمان",
+  "mode": "Mode",
+  "color": "ڕەنگ",
+  "lastDays": "کۆتا {{ count }} ڕۆژ",
+  "today": "ئەمڕۆ",
+  "atLeast8Character": "دەبێت ٨ پیت و زیاتر بێت",
+  "containsAnUpperCase": "پیتی گەورەی تێدابێت",
+  "containsANumber": "ژمارەی تێدابێت",
+  "containsASymbol": "سیمبولی (..@#$) تێدابێت"
+}
