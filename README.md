@@ -17,6 +17,7 @@
 **⚠️ Node.js Version Requirement: >= 23.0.0**
 
 This project requires Node.js version 23.0.0 or higher. The project will automatically check your Node.js version before:
+
 - Installing dependencies (`npm install`)
 - Committing code (pre-commit hook)
 - Pushing code (pre-push hook)
@@ -81,19 +82,19 @@ export const LOCAL_STORAGE_NAME = "name-website-auth";
     npm install || npm install -f
 ```
 
-
-
 # Login Page
 
 Enable login functionality by updating the following files:
 
 ### 1. `App` File
+
 Render the login page when the path is `/login`:
 
 ```ts
 Uncomment thie line in the APP.tsx
 if (pathname === 'login') return <Login />;
 ```
+
 ```ts
 Also Uncomment this in the /config/axios.ts
 if (!auth && window.location.pathname !== '/login') {
@@ -126,7 +127,12 @@ NOTE -> Auto format while saving must be enabled in VS Code Settings.
 - Must be **camelCase**
   Example: `userCreation`
 
-### 3) Components Structure
+### 3) Hook file name
+
+- Must be use-**name**
+  Example: `use-storage`
+
+### 4) Components Structure
 
 - If more than one component belongs to the same feature, create a folder for them.
 
@@ -137,10 +143,14 @@ components/
 hooks/
 index.ts
 
-### 4) Styling
+---
 
-❌ Do not write CSS files at all  
-✅ Use Tailwind only
+## Styling
+
+- ❌ **Do not create or use plain CSS files**
+- ✅ **Use Sass (SCSS) only** for custom styling
+- 🎨 Prefer **Ant Design (antd) components** for layout and UI
+- 🧩 If customization is needed, override styles using **Sass**, not CSS files
 
 ---
 
