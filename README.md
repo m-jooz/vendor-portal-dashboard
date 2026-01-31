@@ -117,30 +117,30 @@ NOTE -> Auto format while saving must be enabled in VS Code Settings.
 
 ### 1) Folder Naming
 
-- Pages / Subpages: use **PascalCase**
+- Pages / Subpages: use **PascalCase** <br>
   Example: `UserSettingsPanel`
-- Normal folders: use **camelCase**
+- Normal folders: use **camelCase** <br>
   Example: `userSettingsPanel`
 
 ### 2) Variables Naming
 
-- Must be **camelCase**
+- Must be **camelCase** <br>
   Example: `userCreation`
 
 ### 3) Hook file name
 
-- Must be use-**name**
+- Must be use-**name** <br>
   Example: `use-storage`
 
 ### 4) Components Structure
 
 - If more than one component belongs to the same feature, create a folder for them.
 
-✅ Example:
-userSettingsPanel/
-UserSettingsPanel.tsx
-components/
-hooks/
+✅ Example: <br>
+userSettingsPanel/ <br>
+UserSettingsPanel.tsx <br>
+components/ <br>
+hooks/ <br>
 index.ts
 
 ---
