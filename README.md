@@ -14,9 +14,9 @@
 
 ## Prerequisites
 
-**⚠️ Node.js Version Requirement: >= 23.0.0**
+**⚠️ Node.js Version Requirement: >= 24.0.0**
 
-This project requires Node.js version 23.0.0 or higher. The project will automatically check your Node.js version before:
+This project requires Node.js version 24.0.0 or higher. The project will automatically check your Node.js version before:
 
 - Installing dependencies (`npm install`)
 - Committing code (pre-commit hook)
@@ -27,14 +27,14 @@ This project requires Node.js version 23.0.0 or higher. The project will automat
 If you're using **nvm** (Node Version Manager):
 
 ```bash
-# Install Node.js 23
-nvm install 23
+# Install Node.js 24
+nvm install 24
 
-# Use Node.js 23
-nvm use 23
+# Use Node.js 24
+nvm use 24
 
 # Or set it as default
-nvm alias default 23
+nvm alias default 24
 ```
 
 The project includes `.nvmrc` and `.node-version` files for automatic version switching.
@@ -188,4 +188,88 @@ changeStates({ openModalFilter: true });
 
 // Using states
 states.openModalFilter;
+```
+
+## TypeScript Typing Rules
+
+### 1) Component Types
+
+Every React component must have its props explicitly typed. We prioritize localizing these definitions to keep components self-contained and easy to refactor.
+
+Location: Define props inline within the component file.
+
+Definition: Use type or interface (preference: type).
+
+Scope: Keep types small. If a type needs to be shared across more than two distinct components, consider moving it to a shared utility file.
+
+Example
+
+```ts
+// Inline in component file: UserCard.tsx
+type UserCardProps = {
+  user_id: number;
+  first_name: string;
+  is_active: boolean;
+  onClick?: () => void;
+}
+
+
+export function UserCard({ user_id, first_name, is_active, onClick }: UserCardProps) {
+  return (
+    <div onClick={onClick}>
+      {first_name} {is_active ? '(Active)' : '(Inactive)'}
+    </div>
+  );
+}
+```
+
+### 2) API & Backend Types
+
+All types representing data structures from the backend or external APIs are centralized by feature or entity.
+
+Location: Store in the src/types/api/ directory.
+
+Organization: One file per feature/entity (e.g., user-type.ts, shipment-type.ts).
+
+Naming: Use descriptive suffixes like API, Response, or Request to distinguish them from UI-only state.
+
+Separation of Concerns: Type files should describe data shapes only. Do not include API endpoint URLs or logic in these files.
+
+Folder Structure
+Plaintext
+
+```ts
+src/
+  types/
+    api/
+      user-type.ts       ← User-related API types
+      shipment-type.ts   ← Shipment-related API types
+      auth-type.ts       ← Auth-related API types
+```
+
+Example: types/api/user-type.ts
+
+```ts
+// Base shape of user data returned by API
+export type UserTypeAPI = {
+  user_id: number;
+  first_name: string;
+  last_name: string;
+  is_active: boolean;
+};
+
+// Endpoint-specific definitions
+export type GetUserResponse = UserTypeAPI;
+
+export type CreateUserRequest = {
+  first_name: string;
+  last_name: string;
+  email: string;
+};
+Usage in Hooks / Services;
+TypeScript;
+import { GetUserResponse } from "@/types/api/user-type";
+
+// The 'data' variable becomes strongly typed automatically
+const { data, error } = useGet<GetUserResponse>("/users/1");
 ```
