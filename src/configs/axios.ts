@@ -6,9 +6,9 @@ type AuthStorage = {
 
 const auth = localStorage.getItem(LOCAL_STORAGE_NAME);
 
-// if (!auth && window.location.pathname !== '/login') {
-//   window.location.href = '/login';
-// }
+if (!auth && auth != "{}" && window.location.pathname !== "/login") {
+  window.location.href = "/login";
+}
 
 let authObject: AuthStorage | null = null;
 

@@ -56,8 +56,6 @@ const App: React.FC = () => {
     token: { colorBgContainer },
   } = theme.useToken();
 
-  // if (pathname == 'login') return <Login />;
-
   function handleChangeLang(lang: string) {
     i18n.changeLanguage(lang);
     document.documentElement.lang = lang;
@@ -97,6 +95,8 @@ const App: React.FC = () => {
 
     setMenuRoutes(filtered);
   }, [permissions]);
+
+  // if (pathname == "login") return <Login />;
 
   return (
     <ConfigProvider
