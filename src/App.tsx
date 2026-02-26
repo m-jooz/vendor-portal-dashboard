@@ -8,7 +8,7 @@ import groupedRoutes from "@/routes";
 import Login from "@/pages/Login";
 
 import { useLocalStorage } from "@/hooks/use-storage";
-import { COLORS, LOCAL_STORAGE_COLOR } from "@/configs/constants";
+import { COLORS, LOCAL_STORAGE_COLOR, LOCAL_STORAGE_NAME } from "@/configs/constants";
 import setStyle from "@/function/setStyle";
 
 import AppShell from "@/components/layout/AppShell";
@@ -41,7 +41,10 @@ const App: React.FC = () => {
   const [colorLocalStorage, setColorLocalStorage] =
     useLocalStorage<ThemeStorage>(LOCAL_STORAGE_COLOR);
 
-  const [permissions, setPermissions] = useState<Permission>({});
+  const [permissionLocalStorage] = useLocalStorage<{
+    permissions: Permission | null;
+  }>(LOCAL_STORAGE_NAME);
+
   const [menuRoutes, setMenuRoutes] = useState<MenuRoute[]>([]);
 
   const [collapsed, setCollapsed] = useState(false);
@@ -49,7 +52,7 @@ const App: React.FC = () => {
   const [isDarkMode, setIsDarkMode] = useState(colorLocalStorage?.darkMode ? true : false);
 
   const [color, setColor] = useState(
-    colorLocalStorage?.color ? colorLocalStorage?.color : "var(--secondary-color)"
+    colorLocalStorage?.color ? colorLocalStorage?.color : COLORS[0]
   );
 
   const {
@@ -62,39 +65,36 @@ const App: React.FC = () => {
   }
 
   useEffect(() => {
-    setStyle(
-      "--system-color",
-      colorLocalStorage?.color ? colorLocalStorage?.color : "var(--secondary-color)"
-    );
+    setStyle("--system-color", colorLocalStorage?.color ? colorLocalStorage?.color : COLORS[0]);
+
+    /**
+     * while cloning remove
+     * 1- if (true || permissionLocalStorage?.permissions) -> the true
+     * 2- "dashboard" || -> remove
+     */
+    if (true || permissionLocalStorage?.permissions) {
+      const filtered = groupedRoutes
+        .filter(
+          (item) =>
+            !item.permission ||
+            "dashboard" ||
+            permissionLocalStorage?.permissions?.[item.permission]
+        )
+        .map((item) => {
+          if (item.children) {
+            const filteredChildren = item.children.filter(
+              (child) =>
+                !child.permission || permissionLocalStorage?.permissions?.[child.permission]
+            );
+            return { ...item, children: filteredChildren };
+          }
+          return item;
+        })
+        .filter((item) => !item.children || item.children.length > 0);
+
+      setMenuRoutes(filtered);
+    }
   }, []);
-
-  useEffect(() => {
-    setTimeout(() => {
-      setPermissions({
-        dashboard: true,
-        users: true,
-        reports: false,
-        hookTest: true,
-      });
-    }, 500);
-  }, []);
-
-  useEffect(() => {
-    const filtered = groupedRoutes
-      .filter((item) => !item.permission || permissions[item.permission])
-      .map((item) => {
-        if (item.children) {
-          const filteredChildren = item.children.filter(
-            (child) => !child.permission || permissions[child.permission]
-          );
-          return { ...item, children: filteredChildren };
-        }
-        return item;
-      })
-      .filter((item) => !item.children || item.children.length > 0);
-
-    setMenuRoutes(filtered);
-  }, [permissions]);
 
   // if (pathname == "login") return <Login />;
 
