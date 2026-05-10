@@ -1,5 +1,5 @@
 export const API_CONFIG = {
-  baseURL: "http://localhost:4000",
+  baseURL: "http://localhost:3000/api",
   headers: {
     "Content-Type": "application/json",
   },

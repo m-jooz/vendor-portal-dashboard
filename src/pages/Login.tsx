@@ -13,10 +13,10 @@ const Login = () => {
   const [auth, setAuth] = useLocalStorage(LOCAL_STORAGE_NAME);
   const { request: loginRequest, loading: loginLoading } = usePost("/auth/login");
 
-  const onLogin = async (values: { username: string; password: string }) => {
+  const onLogin = async (values: { email: string; password: string }) => {
     try {
       const loginData = await loginRequest({
-        username: values.username,
+        email: values.email,
         password: values.password,
       });
 
@@ -27,7 +27,7 @@ const Login = () => {
     } catch (error) {
       notification.error({
         message: "Credential is incorrect",
-        description: "Please check your username and password",
+        description: "Please check your email and password",
         placement: "bottomRight",
       });
 
@@ -35,7 +35,7 @@ const Login = () => {
     }
   };
   if (auth) {
-    return <Navigate to="/" />;
+    return <Navigate to="/dashboard" />;
   }
   return (
     <main className="main-login">
@@ -68,15 +68,15 @@ const Login = () => {
             onFinish={onLogin}
           >
             <Form.Item
-              name="username"
+              name="email"
               rules={[
                 {
                   required: true,
-                  message: "Please input your username!",
+                  message: "Please input your email!",
                 },
               ]}
             >
-              <Input size="large" placeholder="Username" autoComplete="username" />
+              <Input size="large" placeholder="Email" autoComplete="email" />
             </Form.Item>
             <Form.Item
               rules={[

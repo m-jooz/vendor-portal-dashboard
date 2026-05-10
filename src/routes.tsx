@@ -1,43 +1,63 @@
 import { lazy } from "react";
-const Home = lazy(() => import("@/pages/Home"));
-const UserList = lazy(() => import("@/pages/Users/UserList"));
-const UserRoles = lazy(() => import("@/pages/Users/UserRoles"));
+const Dashboard = lazy(() => import("@/pages/Dashboard/VendorDashboard"));
 const HooksTest = lazy(() => import("@/pages/HookPlayground"));
 
-import Icon, { MenuUnfoldOutlined, UserOutlined, ApiOutlined } from "@ant-design/icons";
+const asnManagement = lazy(() => import("@/pages/AsnManagement/AsnManagement"));
 
-const groupedRoutes = [
+import Icon, {
+  MenuUnfoldOutlined,
+  UserOutlined,
+  ApiOutlined,
+  BankOutlined,
+  ProductOutlined,
+} from "@ant-design/icons";
+import InventoryDashboard from "./pages/Inventory/InventoryDashboard";
+import VendorProfile from "./pages/Profile/VendorProfile";
+
+type MenuRoute = {
+  key: string;
+  label: string;
+  path: string;
+  icon?: React.ReactNode;
+  permission?: string;
+  children?: MenuRoute[];
+  component: React.ComponentType<any> | React.LazyExoticComponent<React.ComponentType<any>>;
+};
+
+const groupedRoutes: MenuRoute[] = [
   {
     key: "dashboard",
     label: "dashboard",
-    component: Home,
+    component: Dashboard,
     icon: <MenuUnfoldOutlined />,
     permission: "dashboard",
     path: "/dashboard",
   },
+
   {
-    key: "users",
-    label: "users",
-    component: Home,
+    key: "inventory-dashboard",
+    label: "Inventory Dashboard",
+    component: InventoryDashboard,
+    icon: <BankOutlined />,
+    permission: "read:inventory",
+    path: "/inventory-dashboard",
+  },
+
+  {
+    key: "asn-management",
+    label: "ASN Management",
+    component: asnManagement,
+    icon: <ProductOutlined />,
+    permission: "read:asn",
+    path: "/asn-management",
+  },
+  {
+    key: "vendor-profile",
+    label: "Vendor Profile",
+    component: VendorProfile,
     icon: <UserOutlined />,
-    permission: "users",
-    path: "/users",
-    children: [
-      {
-        key: "user-list",
-        label: "userList",
-        component: UserList,
-        permission: "users",
-        path: "/users/list",
-      },
-      {
-        key: "user-roles",
-        label: "userRoles",
-        component: UserRoles,
-        permission: "users",
-        path: "/users/roles",
-      },
-    ],
+    permission: "read:vendor",
+    path: "/vendor-profile",
   },
   {
     key: "hook-test",

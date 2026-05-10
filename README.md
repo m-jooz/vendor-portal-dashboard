@@ -60,8 +60,12 @@ Each of these files should contain environment-specific variables. Example:
 
 ```bash
 # .env.*
-VITE_API_URL=https://api.example.com
+# If your backend uses `/api` prefix, include it in the base URL.
+# Local dev example (UI on :3001, API on :3000):
+VITE_API_URL=http://localhost:3000/api
 ```
+
+Tip: you can copy `.env.example` to the env file you need and adjust the URL.
 
 ### Running
 

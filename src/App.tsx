@@ -67,36 +67,30 @@ const App: React.FC = () => {
   useEffect(() => {
     setStyle("--system-color", colorLocalStorage?.color ? colorLocalStorage?.color : COLORS[0]);
 
-    /**
-     * while cloning remove
-     * 1- if (true || permissionLocalStorage?.permissions) -> the true
-     * 2- "dashboard" || -> remove
-     */
-    if (true || permissionLocalStorage?.permissions) {
-      const filtered = groupedRoutes
-        .filter(
-          (item) =>
-            !item.permission ||
-            "dashboard" ||
-            permissionLocalStorage?.permissions?.[item.permission]
-        )
-        .map((item) => {
-          if (item.children) {
-            const filteredChildren = item.children.filter(
-              (child) =>
-                !child.permission || permissionLocalStorage?.permissions?.[child.permission]
-            );
-            return { ...item, children: filteredChildren };
-          }
-          return item;
-        })
-        .filter((item) => !item.children || item.children.length > 0);
+    const permissions = permissionLocalStorage?.permissions;
 
-      setMenuRoutes(filtered);
+    if (!permissions) {
+      setMenuRoutes(groupedRoutes);
+      return;
     }
+
+    const filtered = groupedRoutes
+      .filter((item) => !item.permission || permissions?.[item.permission])
+      .map((item) => {
+        if (item.children) {
+          const filteredChildren = item.children.filter(
+            (child) => !child.permission || permissions?.[child.permission]
+          );
+          return { ...item, children: filteredChildren };
+        }
+        return item;
+      })
+      .filter((item) => !item.children || item.children.length > 0);
+
+    setMenuRoutes(filtered);
   }, []);
 
-  // if (pathname == "login") return <Login />;
+  if (pathname == "login") return <Login />;
 
   return (
     <ConfigProvider

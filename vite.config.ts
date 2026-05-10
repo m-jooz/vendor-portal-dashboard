@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
       }
     },
     server: {
-      port: 3000
+      port: 3001
     },
     define: {
       __DEV__: mode === 'development',
