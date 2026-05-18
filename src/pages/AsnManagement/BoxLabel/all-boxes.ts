@@ -55,8 +55,8 @@ export function AllBoxesBarcodesSheet(data: AllBoxesBarcodesData): string {
         <h1>
           <span>Boxes Barcodes</span>
           <span class="subtitle">${i + 1}-${Math.min(i + ITEMS_PER_PAGE, data.boxes.length)} / ${
-      data.boxes.length
-    }</span>
+            data.boxes.length
+          }</span>
         </h1>
 
         <section class="list">

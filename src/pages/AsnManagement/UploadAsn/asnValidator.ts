@@ -38,12 +38,16 @@ export const validateASNData = (data: any[], t: any): ValidationResult => {
         rowErrors.push(`${t("Attribute")} "${name}" ${t("in column")} ${i} ${t("has no value")}`);
       }
       if (!name && value) {
-        rowErrors.push(`${t("Found value")} "${value}" ${t("in column")} ${i} ${t("without attribute name")}`);
+        rowErrors.push(
+          `${t("Found value")} "${value}" ${t("in column")} ${i} ${t("without attribute name")}`
+        );
       }
       if (name) {
         const lower = name.toLowerCase();
         if (usedAttrNames.has(lower)) {
-          rowErrors.push(`${t("Attribute name")} "${name}" ${t("is duplicated in this row. Please merge them")}`);
+          rowErrors.push(
+            `${t("Attribute name")} "${name}" ${t("is duplicated in this row. Please merge them")}`
+          );
         }
         usedAttrNames.add(lower);
       }
@@ -55,7 +59,9 @@ export const validateASNData = (data: any[], t: any): ValidationResult => {
       const isBase = (BASE_KEYS as readonly string[]).includes(key);
       const isAttr = key.startsWith("Attribute Name") || key.startsWith("Attribute Value");
       if (!isBase && !isAttr) {
-        rowErrors.push(`${t("Column")} "${key}" ${t("is not allowed. Please use the designated Attributes columns")}`);
+        rowErrors.push(
+          `${t("Column")} "${key}" ${t("is not allowed. Please use the designated Attributes columns")}`
+        );
       }
     });
 

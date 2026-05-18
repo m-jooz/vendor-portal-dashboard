@@ -65,7 +65,14 @@ export const ASNPreviewTable = ({ data, validation, onSave, loading }: Props) =>
   };
 
   return (
-    <div style={{ background: "#fff", padding: 16, borderRadius: 8, boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
+    <div
+      style={{
+        background: "#fff",
+        padding: 16,
+        borderRadius: 8,
+        boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
+      }}
+    >
       <Table
         dataSource={data}
         columns={buildColumns()}

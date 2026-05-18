@@ -24,8 +24,20 @@ const buildAttributeColumns = (count: number): ColumnConfig[] => {
   const cols: ColumnConfig[] = [];
   for (let i = 1; i <= count; i++) {
     cols.push(
-      { header: `Attribute Name ${i}`, key: `attr_name_${i}`, width: 20, type: "text", isAttribute: true },
-      { header: `Attribute Value ${i}`, key: `attr_value_${i}`, width: 20, type: "text", isAttribute: true }
+      {
+        header: `Attribute Name ${i}`,
+        key: `attr_name_${i}`,
+        width: 20,
+        type: "text",
+        isAttribute: true,
+      },
+      {
+        header: `Attribute Value ${i}`,
+        key: `attr_value_${i}`,
+        width: 20,
+        type: "text",
+        isAttribute: true,
+      }
     );
   }
   return cols;

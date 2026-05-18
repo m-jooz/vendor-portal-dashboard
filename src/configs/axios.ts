@@ -74,7 +74,12 @@ axiosInstance.interceptors.response.use(
     if (error.response?.status === 401) {
       // Helpful debug in devtools to identify which endpoint causes the logout
       // eslint-disable-next-line no-console
-      console.warn("[auth] 401 from", error?.config?.method, error?.config?.url, error?.response?.data);
+      console.warn(
+        "[auth] 401 from",
+        error?.config?.method,
+        error?.config?.url,
+        error?.response?.data
+      );
       // Redirect only when we don't have a token (not logged in).
       // If a token exists but API returns 401, treat it as an API/permission issue and let the page handle it.
       if (!hasStoredToken()) {

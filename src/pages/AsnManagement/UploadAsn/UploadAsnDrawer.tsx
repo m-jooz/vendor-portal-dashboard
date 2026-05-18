@@ -3,14 +3,23 @@ import { useTranslation } from "react-i18next";
 import * as XLSX from "xlsx";
 import { Button, Card, Divider, Flex, Space, Typography, message, theme } from "antd";
 import {
-  CheckCircleFilled, DeleteOutlined, DownloadOutlined,
-  FileExcelOutlined, InboxOutlined,
+  CheckCircleFilled,
+  DeleteOutlined,
+  DownloadOutlined,
+  FileExcelOutlined,
+  InboxOutlined,
 } from "@ant-design/icons";
 import DrawerDirection from "@/components/drawer/DrawerDirection";
 import { generateDynamicTemplate } from "./excelService";
 import { useGet } from "@/hooks/axios/use-get";
 import { usePost } from "@/hooks/axios/use-post";
-import type { ApiResponse, ASNRow, CategoryMap, UploadCategory, ValidationResult } from "./upload.asn.types";
+import type {
+  ApiResponse,
+  ASNRow,
+  CategoryMap,
+  UploadCategory,
+  ValidationResult,
+} from "./upload.asn.types";
 import { validateASNData } from "./asnValidator";
 import { ASNPreviewTable } from "./ASNPreviewTable";
 import { countUniqueSKUs, processFinalData } from "./asn.services";
@@ -46,10 +55,11 @@ export default function UploadAsnDrawer({ open, onClose, onSuccess }: Props) {
     initialState
   );
 
-  const { request: getCategories, data: categoriesRaw, loading: categoriesLoading } = useGet(
-    "/categories/by-supplier",
-    { autoRun: false }
-  );
+  const {
+    request: getCategories,
+    data: categoriesRaw,
+    loading: categoriesLoading,
+  } = useGet("/categories/by-supplier", { autoRun: false });
 
   const { request: addAsn, loading: addAsnLoading } = usePost("/asn/upload", { autoRun: false });
 
@@ -116,18 +126,31 @@ export default function UploadAsnDrawer({ open, onClose, onSuccess }: Props) {
 
       const workbook = XLSX.read(arrayBuffer, { type: "array" });
       const sheetName = workbook.SheetNames[0];
-      if (!sheetName) { message.error("File is empty or invalid"); return; }
+      if (!sheetName) {
+        message.error("File is empty or invalid");
+        return;
+      }
 
       const worksheet = workbook.Sheets[sheetName];
       if (!worksheet) return;
 
-      const headerRows = XLSX.utils.sheet_to_json<any[]>(worksheet, { header: 1, range: 0, blankrows: false });
+      const headerRows = XLSX.utils.sheet_to_json<any[]>(worksheet, {
+        header: 1,
+        range: 0,
+        blankrows: false,
+      });
       const header = (headerRows?.[0] ?? []).map((v) => String(v ?? "").trim()).filter(Boolean);
 
-      if (!header.length) { message.error(t("File is empty or invalid")); return; }
+      if (!header.length) {
+        message.error(t("File is empty or invalid"));
+        return;
+      }
 
       const missing = REQUIRED_HEADERS.filter((h) => !header.includes(h));
-      if (missing.length) { message.error(`${t("Missing columns")}: ${missing.join(", ")}`); return; }
+      if (missing.length) {
+        message.error(`${t("Missing columns")}: ${missing.join(", ")}`);
+        return;
+      }
 
       const duplicates = header.filter((h, i) => header.indexOf(h) !== i);
       if (duplicates.length) {
@@ -136,7 +159,10 @@ export default function UploadAsnDrawer({ open, onClose, onSuccess }: Props) {
       }
 
       const data = XLSX.utils.sheet_to_json<ASNRow>(worksheet, { defval: "" });
-      if (!data.length) { message.error(t("No rows found")); return; }
+      if (!data.length) {
+        message.error(t("No rows found"));
+        return;
+      }
 
       setState({ rawData: data, validation: validateASNData(data, t), fileName: file.name });
     };
@@ -192,10 +218,11 @@ export default function UploadAsnDrawer({ open, onClose, onSuccess }: Props) {
       width={state.rawData.length > 0 ? "85%" : 550}
     >
       <Flex vertical gap={20}>
-
         <Flex justify="space-between" align="center">
           <Flex vertical gap={0}>
-            <Title level={3} style={{ margin: 0 }}>{t("uploadAsn")}</Title>
+            <Title level={3} style={{ margin: 0 }}>
+              {t("uploadAsn")}
+            </Title>
             <Text type="secondary">{t("uploadAsnDescription")}</Text>
           </Flex>
           <Button
@@ -234,12 +261,17 @@ export default function UploadAsnDrawer({ open, onClose, onSuccess }: Props) {
               onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
             />
             <InboxOutlined style={{ fontSize: 48, color: token.colorPrimary }} />
-            <Title level={4} style={{ marginTop: 16 }}>{t("clickOrDragToUpload")}</Title>
+            <Title level={4} style={{ marginTop: 16 }}>
+              {t("clickOrDragToUpload")}
+            </Title>
             <Text type="secondary">{t("Support for Excel files (.xlsx, .xls)")}</Text>
           </div>
         ) : (
           <Card
-            style={{ background: token.colorSuccessBg, border: `1px solid ${token.colorSuccessBorder}` }}
+            style={{
+              background: token.colorSuccessBg,
+              border: `1px solid ${token.colorSuccessBorder}`,
+            }}
             styles={{ body: { padding: "12px 24px" } }}
           >
             <Flex justify="space-between" align="center">
@@ -247,7 +279,9 @@ export default function UploadAsnDrawer({ open, onClose, onSuccess }: Props) {
                 <FileExcelOutlined style={{ fontSize: 24, color: token.colorSuccess }} />
                 <Flex vertical gap={0}>
                   <Text strong>{state.fileName}</Text>
-                  <Text type="secondary">{state.rawData.length} {t("items found")}</Text>
+                  <Text type="secondary">
+                    {state.rawData.length} {t("items found")}
+                  </Text>
                 </Flex>
               </Space>
               <Button type="text" danger icon={<DeleteOutlined />} onClick={resetUpload}>
@@ -260,11 +294,15 @@ export default function UploadAsnDrawer({ open, onClose, onSuccess }: Props) {
         {state.rawData.length > 0 && (
           <div style={{ marginTop: 10 }}>
             <Flex justify="space-between" align="center" style={{ marginBottom: 16 }}>
-              <Title level={5} style={{ margin: 0 }}>{t("Data Preview")}</Title>
+              <Title level={5} style={{ margin: 0 }}>
+                {t("Data Preview")}
+              </Title>
               {state.validation?.isValid && (
                 <Space style={{ color: token.colorSuccess }}>
                   <CheckCircleFilled />
-                  <Text type="success" strong>{t("Data is valid and ready to sync")}</Text>
+                  <Text type="success" strong>
+                    {t("Data is valid and ready to sync")}
+                  </Text>
                 </Space>
               )}
             </Flex>
@@ -276,7 +314,6 @@ export default function UploadAsnDrawer({ open, onClose, onSuccess }: Props) {
             />
           </div>
         )}
-
       </Flex>
     </DrawerDirection>
   );

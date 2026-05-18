@@ -69,8 +69,7 @@ export default function AsnManagement() {
   const asnRows: AsnManagementRow[] = asnResponse?.data ?? [];
   const asnMeta = asnResponse?.meta ?? { total: 0 };
 
-  const { request: fetchAsnDetail, loading: manifestLoading } =
-    useGet<AsnDetailResponse>("/asn");
+  const { request: fetchAsnDetail, loading: manifestLoading } = useGet<AsnDetailResponse>("/asn");
 
   // ─── Effects ────────────────────────────────────────────
   useEffect(() => {
@@ -97,9 +96,14 @@ export default function AsnManagement() {
     if (!states.printManifestRecord) return;
 
     try {
-      const res = (await fetchAsnDetail({ id: states.printManifestRecord.id })) as AsnDetailResponse;
+      const res = (await fetchAsnDetail({
+        id: states.printManifestRecord.id,
+      })) as AsnDetailResponse;
       const asn = res?.data;
-      if (!asn) { message.error(t("failedToLoadAsn")); return; }
+      if (!asn) {
+        message.error(t("failedToLoadAsn"));
+        return;
+      }
 
       const trimmedDriver = states.driverName.trim();
       const html = AsnManifest({

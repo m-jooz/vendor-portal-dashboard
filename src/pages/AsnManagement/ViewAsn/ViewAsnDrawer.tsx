@@ -64,8 +64,6 @@ const itemColumns: ColumnsType<AsnFmItem> = [
     align: "center",
     width: 80,
   },
-
-
 ];
 
 type Props = {
@@ -125,7 +123,6 @@ export default function ViewAsnDrawer({ open, asnId, onClose }: Props) {
   };
 
   const boxPanels = (asn?.asnFmBoxes ?? []).map((box: AsnFmBox) => ({
-
     key: box.id,
     label: (
       <Space>
@@ -197,9 +194,7 @@ export default function ViewAsnDrawer({ open, asnId, onClose }: Props) {
             <Descriptions.Item label={t("asnNumber")}>
               <Text strong>{asn.asn_number}</Text>
             </Descriptions.Item>
-            <Descriptions.Item label={t("supplier")}>
-              {asn.supplier?.name ?? "-"}
-            </Descriptions.Item>
+            <Descriptions.Item label={t("supplier")}>{asn.supplier?.name ?? "-"}</Descriptions.Item>
             <Descriptions.Item label={t("status")}>
               <Tag color={statusColors[asn.status] ?? "default"}>{asn.status}</Tag>
             </Descriptions.Item>
@@ -221,19 +216,14 @@ export default function ViewAsnDrawer({ open, asnId, onClose }: Props) {
           <div>
             <Space align="center" style={{ width: "100%", justifyContent: "space-between" }}>
               <Title level={5} style={{ margin: 0 }}>
-                {t("boxes")}{" "}
-                <Badge count={asn.asnFmBoxes.length} color="blue" showZero />
+                {t("boxes")} <Badge count={asn.asnFmBoxes.length} color="blue" showZero />
               </Title>
-              <Button
-                size="small"
-                icon={<PrinterOutlined />}
-                onClick={handlePrintAllBoxesBarcodes}
-              >
+              <Button size="small" icon={<PrinterOutlined />} onClick={handlePrintAllBoxesBarcodes}>
                 {t("print")} {t("boxes")}
               </Button>
             </Space>
             <div style={{ height: 12 }} />
-            <Collapse items={boxPanels} defaultActiveKey={asn.asnFmBoxes[0]?.id || ''} />
+            <Collapse items={boxPanels} defaultActiveKey={asn.asnFmBoxes[0]?.id || ""} />
           </div>
         </Space>
       ) : null}
