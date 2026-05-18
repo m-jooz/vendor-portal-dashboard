@@ -1,12 +1,45 @@
-export const requiredColumns = [
-  "item_name",
-  "item_barcode",
-  "sku_number",
+export const BASE_KEYS = [
+  "SKU Number",
+  "Item Barcode",
+  "Product Name",
+  "Box Name",
+  "Quantity Units",
   "Category",
-  "SubCategory",
-  "quantity_unit",
-  "Box Reference",
-  "Box Weight",
-];
+  "Sub Category",
+] as const;
 
-export const systemCategories = ["Category4", "Category5"];
+export interface CategoryMap {
+  [categoryName: string]: string[];
+}
+
+export interface UploadCategory {
+  id: string;
+  name: string;
+  sub_categories?: Array<{
+    id: string;
+    name: string;
+  }>;
+}
+
+export interface ApiResponse {
+  statusCode: number;
+  message: string;
+  data: CategoryMap | UploadCategory[];
+}
+
+export interface ASNRow {
+  "SKU Number": string;
+  "Item Barcode": string;
+  "Product Name": string;
+  "Box Name": string;
+  "Quantity Units": number;
+  Category: string;
+  "Sub Category": string;
+  attributes?: { name: string; value: string }[];
+  [key: string]: any;
+}
+
+export interface ValidationResult {
+  isValid: boolean;
+  errors: Record<number, string[]>;
+}

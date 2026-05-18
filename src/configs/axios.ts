@@ -4,13 +4,6 @@ type AuthStorage = {
   token: string;
 };
 
-const isLocalhost =
-  typeof window !== "undefined" &&
-  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-
-const resolvedBaseURL =
-  import.meta.env.VITE_API_URL ?? (isLocalhost ? "http://localhost:3000/api" : "/api");
-
 const auth = localStorage.getItem(LOCAL_STORAGE_NAME);
 
 if (!auth && auth != "{}" && window.location.pathname !== "/login") {
@@ -27,43 +20,80 @@ if (auth) {
   }
 }
 
+// const baseUrl = "http://localhost:3005/api";
+const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+
 const axiosInstance = axios.create({
-  baseURL: resolvedBaseURL,
+  baseURL: baseUrl,
+  headers: {
+    authorization: authObject?.token ? `Bearer ${authObject.token}` : undefined,
+  },
 });
 
-axiosInstance.interceptors.request.use((config) => {
-  const rawAuth = localStorage.getItem(LOCAL_STORAGE_NAME);
-  let token: string | undefined;
+const redirectToLogin = () => {
+  // keep auth in storage; some APIs incorrectly return 401 for permission errors
+  if (window.location.pathname !== "/login") {
+    window.location.href = "/login";
+  }
+};
 
-  if (rawAuth) {
-    try {
-      const parsed = JSON.parse(rawAuth) as Partial<AuthStorage> | null;
-      token = parsed?.token;
-    } catch {
-      token = undefined;
+const hasStoredToken = () => {
+  const raw = localStorage.getItem(LOCAL_STORAGE_NAME);
+  if (!raw) return false;
+  try {
+    const parsed = JSON.parse(raw) as Partial<AuthStorage> | null;
+    return typeof parsed?.token === "string" && parsed.token.length > 0;
+  } catch {
+    return false;
+  }
+};
+
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const latestAuth = localStorage.getItem(LOCAL_STORAGE_NAME);
+    if (latestAuth) {
+      try {
+        const parsed = JSON.parse(latestAuth);
+        if (parsed?.token) {
+          config.headers = config.headers ?? {};
+          (config.headers as any).Authorization = `Bearer ${parsed.token}`;
+          (config.headers as any).authorization = `Bearer ${parsed.token}`;
+        }
+      } catch {
+        redirectToLogin();
+      }
     }
-  }
-
-  config.headers = config.headers ?? {};
-
-  if (token) {
-    (config.headers as any).authorization = `Bearer ${token}`;
-  } else {
-    delete (config.headers as any).authorization;
-  }
-
-  return config;
-});
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && window.location.pathname !== "/login") {
-      localStorage.removeItem(LOCAL_STORAGE_NAME);
-      window.location.href = "/login";
+    if (error.response?.status === 401) {
+      // Helpful debug in devtools to identify which endpoint causes the logout
+      // eslint-disable-next-line no-console
+      console.warn("[auth] 401 from", error?.config?.method, error?.config?.url, error?.response?.data);
+      // Redirect only when we don't have a token (not logged in).
+      // If a token exists but API returns 401, treat it as an API/permission issue and let the page handle it.
+      if (!hasStoredToken()) {
+        redirectToLogin();
+      }
     }
     return Promise.reject(error);
   }
 );
+
+// axiosInstance.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//     if (error.response?.status === 401 && window.location.pathname !== "/login") {
+//       localStorage.removeItem(LOCAL_STORAGE_NAME);
+//       window.location.href = "/login";
+//     }
+//     return Promise.reject(error);
+//   }
+// );
 
 export { axiosInstance };

@@ -8,12 +8,12 @@ type GetParams = {
   autoRun?: boolean;
   [key: string]: unknown;
 };
-export const useGet = (
+export const useGet = <T = unknown>(
   url: string,
   params: GetParams = { autoRun: false },
   headers: Record<string, string> = {}
 ) => {
-  const [data, setData] = useState<unknown>(null);
+  const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -29,6 +29,8 @@ export const useGet = (
       ...lastParams.current,
       ...queryParams,
     };
+
+    delete mergeQueryParams.autoRun;
 
     try {
       setLoading(true);

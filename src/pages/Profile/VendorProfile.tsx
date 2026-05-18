@@ -78,7 +78,7 @@ export default function VendorProfile() {
     request: getCategories,
     data: categoriesRaw,
     loading: categoriesLoading,
-  } = useGet("/categories/by-supplier", { autoRun: true });
+  } = useGet("/categories/by-supplier", { autoRun: false });
 
   const { request: updateProfile, loading: updateLoading } = usePatch("/vendor/profile", {});
   const { request: changePassword, loading: passwordLoading } = usePost("/vendor/change-password");

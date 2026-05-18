@@ -10,7 +10,7 @@ import { useLocalStorage } from "@/hooks/use-storage";
 import { usePost } from "@/hooks/axios/use-post";
 
 const Login = () => {
-  const [auth, setAuth] = useLocalStorage(LOCAL_STORAGE_NAME);
+  const [auth, setAuth] = useLocalStorage<{ token: string; user?: unknown }>(LOCAL_STORAGE_NAME);
   const { request: loginRequest, loading: loginLoading } = usePost("/auth/login");
 
   const onLogin = async (values: { email: string; password: string }) => {
@@ -20,9 +20,26 @@ const Login = () => {
         password: values.password,
       });
 
+      const token =
+        loginData?.token ??
+        loginData?.data?.token ??
+        loginData?.data?.access_token ??
+        loginData?.access_token;
+
+      const user = loginData?.user ?? loginData?.data?.user;
+
+      if (!token) {
+        notification.error({
+          message: "Login succeeded but token is missing",
+          description: "Your API response doesn't include a token in the expected field.",
+          placement: "bottomRight",
+        });
+        return;
+      }
+
       setAuth({
-        token: loginData.token,
-        user: loginData.user,
+        token,
+        user,
       });
     } catch (error) {
       notification.error({
@@ -34,7 +51,7 @@ const Login = () => {
       console.log("🚀 ~ file: Login.jsx:27 ~ onLogin ~ error", error);
     }
   };
-  if (auth) {
+  if (auth?.token) {
     return <Navigate to="/dashboard" />;
   }
   return (
