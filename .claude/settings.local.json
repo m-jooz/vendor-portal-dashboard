@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(npx tsc *)",
-      "Bash(findstr /i \"barcode\\\\|manifest\")"
+      "Bash(findstr /i \"barcode\\\\|manifest\")",
+      "Bash(Get-Content \"C:\\\\Users\\\\Source Tech Co\\\\.claude\\\\projects\\\\d--galina-express-FullFilment-vendor-portal-dashboard\\\\439e2c08-9e72-4377-8ce7-8e6b0da773e0\\\\tool-results\\\\toolu_01FusFvX2jtovVjM4HrXYsAP.txt\")"
     ]
   }
 }

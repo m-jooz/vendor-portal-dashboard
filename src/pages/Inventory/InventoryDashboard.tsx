@@ -1,48 +1,68 @@
-import {
-  Badge,
-  Button,
-  Card,
-  Divider,
-  Empty,
-  Flex,
-  Segmented,
-  Space,
-  Statistic,
-  Table,
-  Tag,
-  Tooltip,
-  Typography,
-} from "antd";
-import React, { Fragment, useEffect, useReducer } from "react";
+import { Fragment, useEffect, useReducer } from "react";
 import { useTranslation } from "react-i18next";
-import { MainComponentType, InventoryRow } from "./inventory.type";
-import { inventoryColumns } from "./inventory.columns";
-import { useGet } from "@/hooks/axios/use-get";
-import DiscrepancyModal from "./DiscrepancyModal";
-import Filter from "@/components/input/Filter";
+import { Button, Card, Col, Divider, Flex, Row, Select, Statistic, Table, Typography } from "antd";
 import {
+  AppstoreOutlined,
+  CheckCircleOutlined,
   DatabaseOutlined,
-  WarningOutlined,
-  ShoppingCartOutlined,
-  AlertOutlined,
+  LockOutlined,
   ReloadOutlined,
-  InboxOutlined,
 } from "@ant-design/icons";
+import { useGet } from "@/hooks/axios/use-get";
+import Filter from "@/components/input/Filter";
+import type { InventoryResponse, InventoryRow, InventoryState } from "./inventory.type";
+import { inventoryColumns } from "./inventory.columns";
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
-const initialState: MainComponentType = {
-  viewMode: "available",
-  showDiscrepancyModal: false,
-  selectedSKU: null,
-  selectedItemName: "",
+const initialState: InventoryState = {
+  search: "",
+  stockStatus: "all",
 };
+
+const STAT_CONFIG = [
+  {
+    key: "totalItems",
+    titleKey: "totalItems",
+    icon: <AppstoreOutlined />,
+    color: "#1677ff",
+    bg: "#e6f4ff",
+    getValue: (_rows: InventoryRow[], total: number) => total,
+  },
+  {
+    key: "onHand",
+    titleKey: "onHand",
+    icon: <DatabaseOutlined />,
+    color: "#52c41a",
+    bg: "#f6ffed",
+    getValue: (rows: InventoryRow[]) =>
+      rows.reduce((s, r) => s + Number(r.inventoryFulfillment?.quantity_on_hand ?? 0), 0),
+  },
+  {
+    key: "reserved",
+    titleKey: "reserved",
+    icon: <LockOutlined />,
+    color: "#fa8c16",
+    bg: "#fff7e6",
+    getValue: (rows: InventoryRow[]) =>
+      rows.reduce((s, r) => s + Number(r.inventoryFulfillment?.quantity_reserved ?? 0), 0),
+  },
+  {
+    key: "available",
+    titleKey: "available",
+    icon: <CheckCircleOutlined />,
+    color: "#13c2c2",
+    bg: "#e6fffb",
+    getValue: (rows: InventoryRow[]) =>
+      rows.reduce((s, r) => s + Number(r.inventoryFulfillment?.quantity_available ?? 0), 0),
+  },
+] as const;
 
 export default function InventoryDashboard() {
   const { t } = useTranslation();
 
-  const [states, changeStatus] = useReducer(
-    (currentVal: MainComponentType, newVal: Partial<MainComponentType>): MainComponentType => ({
+  const [states, changeStates] = useReducer(
+    (currentVal: InventoryState, newVal: Partial<InventoryState>) => ({
       ...currentVal,
       ...newVal,
     }),
@@ -52,241 +72,130 @@ export default function InventoryDashboard() {
   const {
     request: getInventory,
     data: rawData,
-    loading: inventoryLoading,
-    lastParams: inventoryLastParams,
-  } = useGet("/vendor/inventory", {
-    autoRun: true,
-  });
+    loading,
+    lastParams,
+  } = useGet<InventoryResponse>("/inventory/inventory-data", { autoRun: true });
 
-  const inventoryData = rawData as
-    | {
-        data: InventoryRow[];
-        meta: { total: number; page: number; limit: number };
-      }
-    | undefined;
+  const inventoryResponse = rawData as InventoryResponse | null;
+  const allRows: InventoryRow[] = inventoryResponse?.data ?? [];
+  const inventoryMeta = inventoryResponse?.meta ?? { total: 0 };
 
-  const handleViewDiscrepancy = (record: InventoryRow) => {
-    changeStatus({
-      showDiscrepancyModal: true,
-      selectedSKU: record.sku,
-      selectedItemName: record.item_name,
-    });
-  };
+  useEffect(() => {
+    const filters: Record<string, unknown> = {};
+    if (states.search) filters.search = states.search;
+    getInventory(filters);
+  }, [states.search]);
 
-  // ─── Calculate Stats from Data ────────────────────────────
-  const data = inventoryData?.data || [];
-
-  const stats = {
-    total_stock: data.reduce((s, i) => s + i.available_QTY + i.reserved + i.discrepancy, 0),
-    total_reserved: data.reduce((s, i) => s + i.reserved, 0),
-    low_quantity: data.filter((i) => i.available_QTY < 10).length,
-    total_discrepancies: data.reduce((s, i) => s + i.discrepancy, 0),
-  };
-
-  const statConfig = [
-    {
-      key: "total_stock",
-      title: t("totalStock"),
-      value: stats.total_stock,
-      icon: <DatabaseOutlined />,
-      color: "#1677ff",
-      bg: "#e6f4ff",
-    },
-    {
-      key: "total_reserved",
-      title: t("totalReserved"),
-      value: stats.total_reserved,
-      icon: <ShoppingCartOutlined />,
-      color: "#fa8c16",
-      bg: "#fff7e6",
-    },
-    {
-      key: "low_quantity",
-      title: t("lowQuantityItems"),
-      value: stats.low_quantity,
-      icon: <AlertOutlined />,
-      color: "#f5222d",
-      bg: "#fff1f0",
-    },
-    {
-      key: "total_discrepancies",
-      title: t("totalDiscrepancies"),
-      value: stats.total_discrepancies,
-      icon: <WarningOutlined />,
-      color: "#722ed1",
-      bg: "#f9f0ff",
-    },
-  ];
+  // ─── Client-side stock status filter ────────────────────
+  const filteredRows =
+    states.stockStatus === "all"
+      ? allRows
+      : allRows.filter((r) => {
+          const qty = Number(r.inventoryFulfillment?.quantity_available ?? 0);
+          if (states.stockStatus === "in_stock") return qty >= 10;
+          if (states.stockStatus === "low_stock") return qty > 0 && qty < 10;
+          if (states.stockStatus === "out_of_stock") return qty === 0;
+          return true;
+        });
 
   return (
     <Fragment>
-      {/* ─── Header ─────────────────────────────────────────── */}
-      <Flex justify="space-between" align="center">
-        <Space direction="vertical" size={0}>
-          <Title level={3} style={{ margin: 0 }}>
-            {t("inventoryDashboard")}
-          </Title>
-          <Text type="secondary">{t("manageYourInventory")}</Text>
-        </Space>
-
-        <Button icon={<ReloadOutlined />} onClick={() => getInventory()} loading={inventoryLoading}>
+      {/* ─── Header ─────────────────────────────────────── */}
+      <Flex justify="space-between" align="flex-end">
+        <Title level={4} style={{ margin: 0 }}>
+          {t("inventoryDashboard")}
+        </Title>
+        <Button icon={<ReloadOutlined />} onClick={() => getInventory()} loading={loading}>
           {t("refresh")}
         </Button>
       </Flex>
 
-      <Divider />
+      <Divider style={{ margin: "12px 0" }} />
 
-      {/* ─── Stats Cards ────────────────────────────────────── */}
-      <Flex gap={16} wrap="wrap" style={{ marginBottom: 24 }}>
-        {statConfig.map((stat) => (
-          <Card
-            key={stat.key}
-            bordered={false}
-            style={{
-              width: 240,
-              background: stat.bg,
-              borderRadius: 12,
-            }}
-            bodyStyle={{ padding: 20 }}
-          >
-            <Flex align="center" gap={12}>
-              <div
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 12,
-                  background: stat.color,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "white",
-                  fontSize: 20,
-                }}
-              >
-                {stat.icon}
-              </div>
-              <div>
-                <Text type="secondary" style={{ fontSize: 13 }}>
-                  {stat.title}
-                </Text>
-                <div style={{ fontSize: 24, fontWeight: 700, color: stat.color }}>{stat.value}</div>
-              </div>
-            </Flex>
-          </Card>
+      {/* ─── Stats Cards ────────────────────────────────── */}
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        {STAT_CONFIG.map((stat) => (
+          <Col xs={12} sm={12} md={6} key={stat.key}>
+            <Card
+              variant="borderless"
+              style={{
+                background: stat.bg,
+                borderRadius: 12,
+                borderTop: `3px solid ${stat.color}`,
+              }}
+              styles={{ body: { padding: "16px 20px" } }}
+            >
+              <Flex align="center" gap={14}>
+                <div
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 10,
+                    background: stat.color,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#fff",
+                    fontSize: 20,
+                    flexShrink: 0,
+                  }}
+                >
+                  {stat.icon}
+                </div>
+                <Statistic
+                  title={t(stat.titleKey)}
+                  value={stat.getValue(allRows, inventoryMeta.total)}
+                  valueStyle={{ color: stat.color, fontSize: 22, fontWeight: 700 }}
+                />
+              </Flex>
+            </Card>
+          </Col>
         ))}
-      </Flex>
+      </Row>
 
-      {/* ─── Main Content Card ──────────────────────────────── */}
-      <Card
-        title={
-          <Flex justify="space-between" align="center">
-            <Space>
-              <Badge
-                count={inventoryData?.meta?.total || 0}
-                showZero
-                color="#1677ff"
-                style={{ marginRight: 8 }}
-              />
-              <Text strong>{t("inventoryItems")}</Text>
-            </Space>
-
-            <Space>
-              <Filter fetch={getInventory} placeholder={t("searchBySKU")} />
-              <Filter fetch={getInventory} placeholder={t("searchByName")} />
-            </Space>
-          </Flex>
-        }
-        extra={
-          <Segmented
-            value={states.viewMode}
-            onChange={(value) => changeStatus({ viewMode: value as "available" | "problematic" })}
+      {/* ─── Filters ────────────────────────────────────── */}
+      <Row gutter={[12, 12]} align="middle" style={{ marginBottom: 16 }}>
+        <Col xs={24} sm={12} md={7} lg={6}>
+          <Filter
+            fetch={(params) => changeStates({ search: params.search })}
+            placeholder={t("searchByName")}
+          />
+        </Col>
+        <Col xs={24} sm={12} md={6} lg={5}>
+          <Select
+            style={{ width: "100%" }}
+            value={states.stockStatus}
+            onChange={(val) => changeStates({ stockStatus: val })}
             options={[
-              {
-                label: (
-                  <Tooltip title={t("availableStockDesc")}>
-                    <Space>
-                      <DatabaseOutlined />
-                      {t("available")}
-                    </Space>
-                  </Tooltip>
-                ),
-                value: "available",
-              },
-              {
-                label: (
-                  <Tooltip title={t("problematicStockDesc")}>
-                    <Space>
-                      <WarningOutlined />
-                      {t("problematic")}
-                    </Space>
-                  </Tooltip>
-                ),
-                value: "problematic",
-              },
+              { value: "all", label: t("allStock") },
+              { value: "in_stock", label: t("inStock") },
+              { value: "low_stock", label: t("lowStock") },
+              { value: "out_of_stock", label: t("outOfStock") },
             ]}
           />
-        }
-        bodyStyle={{ padding: 0 }}
-      >
-        {data.length === 0 && !inventoryLoading ? (
-          <Empty
-            image={<InboxOutlined style={{ fontSize: 64, color: "#d9d9d9" }} />}
-            description={
-              <Space direction="vertical" size={4}>
-                <Text strong>{t("noInventoryData")}</Text>
-                <Text type="secondary">{t("inventoryWillAppearAfterPutaway")}</Text>
-              </Space>
-            }
-            style={{ padding: 60 }}
-          />
-        ) : (
-          <Table<InventoryRow>
-            rowKey="id"
-            columns={inventoryColumns({
-              onViewDiscrepancy: handleViewDiscrepancy,
-              viewMode: states.viewMode,
-              t,
-            })}
-            dataSource={data}
-            loading={inventoryLoading}
-            pagination={{
-              total: inventoryData?.meta?.total || 0,
-              current: Number(inventoryLastParams?.page) || 1,
-              pageSize: Number(inventoryLastParams?.limit) || 10,
-              showSizeChanger: true,
-              showTotal: (total, range) =>
-                `${range[0]}-${range[1]} ${t("of")} ${total} ${t("items")}`,
-              onChange: (page, pageSize) => {
-                getInventory({
-                  page,
-                  limit: pageSize,
-                  view_mode: states.viewMode,
-                });
-              },
-            }}
-            scroll={{ x: "max-content" }}
-            size="middle"
-          />
-        )}
-      </Card>
+        </Col>
+      </Row>
 
-      {/* ─── Discrepancy Modal ──────────────────────────────── */}
-      {states.showDiscrepancyModal && (
-        <DiscrepancyModal
-          open={states.showDiscrepancyModal}
-          sku={states.selectedSKU}
-          itemName={states.selectedItemName}
-          onClose={() =>
-            changeStatus({
-              showDiscrepancyModal: false,
-              selectedSKU: null,
-              selectedItemName: "",
-            })
-          }
-          refreshList={() => getInventory()}
-          t={t}
-        />
-      )}
+      {/* ─── Table ──────────────────────────────────────── */}
+      <Table<InventoryRow>
+        rowKey="id"
+        columns={inventoryColumns({ t })}
+        dataSource={filteredRows}
+        loading={loading}
+        pagination={{
+          total: filteredRows.length,
+          current: Number(lastParams?.page) || 1,
+          pageSize: Number(lastParams?.limit) || 10,
+          showSizeChanger: true,
+          showTotal: (total, range) => `${range[0]}-${range[1]} ${t("of")} ${total} ${t("items")}`,
+          onChange: (page, pageSize) => {
+            getInventory({ page, limit: pageSize });
+          },
+        }}
+        scroll={{ x: "max-content" }}
+        bordered
+        size="middle"
+      />
     </Fragment>
   );
 }

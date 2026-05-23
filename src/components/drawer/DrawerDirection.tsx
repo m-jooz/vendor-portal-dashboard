@@ -38,7 +38,6 @@ function DrawerDirection({
   return (
     <Drawer
       title={title}
-      key={`${title}-drawer`}
       open={open}
       onClose={onClose}
       width={width}

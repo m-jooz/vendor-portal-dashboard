@@ -1,25 +1,26 @@
 import { TFunction } from "i18next";
 
 // ─── Main State ─────────────────────────────────────────────
-export interface MainComponentType {
-  viewMode: "available" | "problematic";
-  showDiscrepancyModal: boolean;
-  selectedSKU: string | null;
-  selectedItemName: string;
+export interface InventoryState {
+  search: string;
+  stockStatus: "all" | "in_stock" | "low_stock" | "out_of_stock";
 }
 
 // ─── Row Types ──────────────────────────────────────────────
+export interface InventoryFulfillment {
+  quantity_on_hand: string;
+  quantity_reserved: string;
+  quantity_available: string;
+  last_update: string;
+}
+
 export interface InventoryRow {
   id: string;
-  sku: string;
-  item_name: string;
-  bin: string;
-  category: string;
-  sub_category: string;
-  available_QTY: number;
-  reserved: number;
-  discrepancy: number;
-  intransit_QTY: number;
+  barcode: string;
+  name: string;
+  extra_feature: Record<string, string>;
+  sku_number: string;
+  inventoryFulfillment: InventoryFulfillment;
 }
 
 export interface DiscrepancyRow {
@@ -33,36 +34,31 @@ export interface DiscrepancyRow {
   created_at: string;
 }
 
-// ─── API Response ───────────────────────────────────────────
-type InventoryMeta = {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-};
-
+// ─── API Responses ──────────────────────────────────────────
 export type InventoryResponse = {
   statusCode: number;
   message: string;
   data: InventoryRow[];
-  meta: InventoryMeta;
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 };
 
-// ✅ إضافة DiscrepancyResponse
 export type DiscrepancyResponse = {
   statusCode: number;
   message: string;
   data: DiscrepancyRow[];
 };
 
-// ─── Props for Columns ────────────────────────────────────
+// ─── Column Props ────────────────────────────────────────────
 export interface InventoryColumnsProps {
-  onViewDiscrepancy: (record: InventoryRow) => void;
-  viewMode: "available" | "problematic";
   t: TFunction;
 }
 
-// ─── Props for Modal ────────────────────────────────────────
+// ─── Modal Props ─────────────────────────────────────────────
 export interface DiscrepancyModalProps {
   open: boolean;
   sku: string | null;

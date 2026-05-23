@@ -1,173 +1,127 @@
-import { Button, Space, Tag, Tooltip, Typography } from "antd";
-import { ColumnsType } from "antd/es/table";
-import { EyeOutlined, CheckCircleOutlined } from "@ant-design/icons";
-import { InventoryColumnsProps, InventoryRow } from "./inventory.type";
+import type { ColumnsType } from "antd/es/table";
+import { Space, Tag, Tooltip, Typography } from "antd";
+import { CalendarOutlined } from "@ant-design/icons";
+import dayjs from "dayjs";
+import type { InventoryColumnsProps, InventoryRow } from "./inventory.type";
+
 const { Text } = Typography;
 
-export const inventoryColumns = ({
-  onViewDiscrepancy,
-  viewMode,
-  t,
-}: InventoryColumnsProps): ColumnsType<InventoryRow> => {
-  const baseColumns: ColumnsType<InventoryRow> = [
-    {
-      title: "SKU",
-      dataIndex: "sku",
-      key: "sku",
-      fixed: "left",
-      width: 160,
-      render: (sku: string) => (
-        <Tag color="blue" style={{ fontFamily: "monospace", fontSize: 13 }}>
-          {sku}
-        </Tag>
-      ),
-    },
-    {
-      title: t("itemName"),
-      dataIndex: "item_name",
-      key: "item_name",
-      width: 220,
-      ellipsis: {
-        showTitle: true,
-      },
-      render: (text: string) => (
-        <Tooltip title={text}>
-          <span style={{ fontWeight: 500 }}>{text}</span>
-        </Tooltip>
-      ),
-    },
-    {
-      title: t("location"),
-      dataIndex: "bin",
-      key: "bin",
-      width: 140,
-      align: "center",
-      render: (bin: string) => (
-        <Tag color="geekblue" style={{ fontFamily: "monospace" }}>
-          {bin}
-        </Tag>
-      ),
-    },
-    {
-      title: t("category"),
-      dataIndex: "category",
-      key: "category",
-      width: 130,
-      filters: [
-        { text: "Clothing", value: "Clothing" },
-        { text: "Electronics", value: "Electronics" },
-        { text: "Food", value: "Food" },
-      ],
-      onFilter: (value, record) => record.category === value,
-    },
-    {
-      title: t("subCategory"),
-      dataIndex: "sub_category",
-      key: "sub_category",
-      width: 130,
-    },
-  ];
+const FEATURE_COLORS = ["blue", "purple", "cyan", "magenta", "volcano", "orange"] as const;
 
-  const availableColumns: ColumnsType<InventoryRow> = [
-    ...baseColumns,
-    {
-      title: t("availableQTY"),
-      dataIndex: "available_QTY",
-      key: "available_QTY",
-      width: 150,
-      align: "center",
-      render: (qty: number) => {
-        let color = "success";
-        let icon = <CheckCircleOutlined />;
-
-        if (qty === 0) {
-          color = "error";
-        } else if (qty < 10) {
-          color = "warning";
-        }
-
-        return (
-          <Tooltip title={qty < 10 ? t("lowStockWarning") : ""}>
-            <Tag
-              color={color}
-              style={{ fontSize: 14, padding: "4px 12px", fontWeight: 600 }}
-              icon={icon}
-            >
-              {qty}
-            </Tag>
-          </Tooltip>
-        );
-      },
-      sorter: (a, b) => a.available_QTY - b.available_QTY,
-    },
-    {
-      title: t("inTransitQTY"),
-      dataIndex: "intransit_QTY",
-      key: "intransit_QTY",
-      width: 150,
-      align: "center",
-      render: (qty: number) =>
-        qty > 0 ? (
-          <Tooltip title={t("itemsInTransitDesc")}>
-            <Tag color="cyan" style={{ fontSize: 13 }}>
-              {qty}
-            </Tag>
-          </Tooltip>
-        ) : (
-          <Text type="secondary">—</Text>
-        ),
-    },
-    {
-      title: t("reserved"),
-      dataIndex: "reserved",
-      key: "reserved",
-      width: 130,
-      align: "center",
-      render: (qty: number) =>
-        qty > 0 ? (
-          <Tag color="gold" style={{ fontSize: 13 }}>
-            {qty}
+export const inventoryColumns = ({ t }: InventoryColumnsProps): ColumnsType<InventoryRow> => [
+  {
+    title: t("skuNumber"),
+    dataIndex: "sku_number",
+    key: "sku_number",
+    fixed: "left",
+    width: 155,
+    render: (val: string) => (
+      <Tag color="blue" style={{ fontFamily: "monospace", fontSize: 12, fontWeight: 600 }}>
+        {val}
+      </Tag>
+    ),
+  },
+  {
+    title: t("barcode"),
+    dataIndex: "barcode",
+    key: "barcode",
+    width: 145,
+    render: (val: string) => (
+      <Text style={{ fontFamily: "monospace", color: "#595959" }}>{val}</Text>
+    ),
+  },
+  {
+    title: t("name"),
+    dataIndex: "name",
+    key: "name",
+    width: 200,
+    ellipsis: { showTitle: true },
+    render: (val: string) => (
+      <Tooltip title={val}>
+        <Text strong>{val}</Text>
+      </Tooltip>
+    ),
+  },
+  {
+    title: t("extraFeatures"),
+    dataIndex: "extra_feature",
+    key: "extra_feature",
+    render: (features: Record<string, string>) => (
+      <Space size={4} wrap>
+        {Object.entries(features ?? {}).map(([key, value], i) => (
+          <Tag key={key} color={FEATURE_COLORS[i % FEATURE_COLORS.length] ?? "blue"}>
+            <Text style={{ color: "inherit", fontSize: 12 }}>
+              {key}: <strong>{value}</strong>
+            </Text>
           </Tag>
-        ) : (
-          <Text type="secondary">—</Text>
-        ),
+        ))}
+      </Space>
+    ),
+  },
+  {
+    title: t("onHand"),
+    key: "quantity_on_hand",
+    width: 110,
+    align: "center",
+    render: (_, r) => (
+      <Text style={{ fontWeight: 600 }}>{r.inventoryFulfillment?.quantity_on_hand ?? "—"}</Text>
+    ),
+  },
+  {
+    title: t("reserved"),
+    key: "quantity_reserved",
+    width: 110,
+    align: "center",
+    render: (_, r) => {
+      const qty = Number(r.inventoryFulfillment?.quantity_reserved ?? 0);
+      return qty > 0 ? (
+        <Tag color="gold" style={{ fontWeight: 600 }}>
+          {qty}
+        </Tag>
+      ) : (
+        <Text type="secondary">—</Text>
+      );
     },
-  ];
-
-  const problematicColumns: ColumnsType<InventoryRow> = [
-    ...baseColumns,
-    {
-      title: t("discrepancy"),
-      dataIndex: "discrepancy",
-      key: "discrepancy",
-      width: 160,
-      align: "center",
-      render: (qty: number, record) => (
-        <Tooltip title={t("clickToViewDetails")}>
-          <Button
-            type="primary"
-            danger
-            size="small"
-            icon={<EyeOutlined />}
-            onClick={() => onViewDiscrepancy(record)}
-            style={{ fontWeight: 600 }}
-          >
-            {qty}
-          </Button>
-        </Tooltip>
-      ),
-      sorter: (a, b) => a.discrepancy - b.discrepancy,
+  },
+  {
+    title: t("available"),
+    key: "quantity_available",
+    width: 120,
+    align: "center",
+    sorter: (a, b) =>
+      Number(a.inventoryFulfillment?.quantity_available ?? 0) -
+      Number(b.inventoryFulfillment?.quantity_available ?? 0),
+    render: (_, r) => {
+      const qty = Number(r.inventoryFulfillment?.quantity_available ?? 0);
+      let tagColor = "success";
+      if (qty === 0) tagColor = "error";
+      else if (qty < 10) tagColor = "warning";
+      return (
+        <Tag
+          color={tagColor}
+          style={{ fontWeight: 700, fontSize: 13, minWidth: 40, textAlign: "center" }}
+        >
+          {qty}
+        </Tag>
+      );
     },
-    {
-      title: t("reserved"),
-      dataIndex: "reserved",
-      key: "reserved",
-      width: 130,
-      align: "center",
-      render: (qty: number) =>
-        qty > 0 ? <Tag color="gold">{qty}</Tag> : <Text type="secondary">—</Text>,
+  },
+  {
+    title: t("lastUpdated"),
+    key: "last_update",
+    width: 175,
+    render: (_, r) => {
+      const date = r.inventoryFulfillment?.last_update;
+      return date ? (
+        <Space size={4}>
+          <CalendarOutlined style={{ color: "#8c8c8c" }} />
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {dayjs(date).format("YYYY-MM-DD HH:mm")}
+          </Text>
+        </Space>
+      ) : (
+        <Text type="secondary">—</Text>
+      );
     },
-  ];
-
-  return viewMode === "available" ? availableColumns : problematicColumns;
-};
+  },
+];

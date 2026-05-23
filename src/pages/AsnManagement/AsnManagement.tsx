@@ -39,6 +39,7 @@ const { RangePicker } = DatePicker;
 const initialValue: AsnManagementState = {
   asnDrawerOpen: false,
   viewAsnId: null,
+  viewAsnNeedsRefresh: false,
   printManifestRecord: null,
   driverName: "",
   statusFilter: undefined,
@@ -176,12 +177,12 @@ export default function AsnManagement() {
       <Divider style={{ margin: "12px 0" }} />
 
       {/* ─── Filters ────────────────────────────────────── */}
-      <Row gutter={[16, 16]} align="middle">
-        <Col xs={24} sm={12} md={6} lg={4}>
+      <Row gutter={[12, 12]} align="middle" style={{ marginBottom: 16 }}>
+        <Col xs={24} sm={12} md={7} lg={6}>
           <Filter fetch={handleSearch} placeholder={t("searchAsn")} />
         </Col>
 
-        <Col xs={24} sm={12} md={6} lg={4}>
+        <Col xs={24} sm={12} md={6} lg={5}>
           <Select
             allowClear
             placeholder={t("selectStatus")}
@@ -198,18 +199,15 @@ export default function AsnManagement() {
           />
         </Col>
 
-        <Col xs={24} sm={12} md={6} lg={5}>
-          <Text strong>{t("inTransitDate")}</Text>
+        <Col xs={24} sm={12} md={8} lg={7}>
           <RangePicker
-            style={{ width: "100%", marginTop: 6 }}
+            style={{ width: "100%" }}
             value={states.inTransitDateRange}
             onChange={handleInTransitDateChange}
-            placeholder={[t("from"), t("to")]}
+            placeholder={[t("inTransitDate") + " " + t("from"), t("to")]}
           />
         </Col>
       </Row>
-
-      <br />
 
       {/* ─── Table ──────────────────────────────────────── */}
       <Table<AsnManagementRow>
@@ -272,7 +270,11 @@ export default function AsnManagement() {
         <ViewAsnDrawer
           open={!!states.viewAsnId}
           asnId={states.viewAsnId}
-          onClose={() => changeStates({ viewAsnId: null })}
+          onClose={() => {
+            if (states.viewAsnNeedsRefresh) getAsnList();
+            changeStates({ viewAsnId: null, viewAsnNeedsRefresh: false });
+          }}
+          onPrinted={() => changeStates({ viewAsnNeedsRefresh: true })}
         />
       )}
     </Fragment>

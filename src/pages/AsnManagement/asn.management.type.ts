@@ -19,8 +19,21 @@ export type AsnFmItem = {
   quantity: string;
   skuNumber: string;
   extraFeature: AsnItemExtraFeature;
+  received_quantity: string;
+  discrepancy_quantity: string;
   category: { id: string; name: string };
   subCategory: { id: string; name: string };
+  discrepancy: [
+    {
+      id: string;
+      created_at: string;
+      asnItemId: string;
+      quantity: string;
+      type: string;
+      status: string;
+      comment: string;
+    },
+  ];
 };
 
 export type AsnFmBox = {
@@ -76,6 +89,7 @@ export type AsnManagementRow = {
 export type AsnManagementState = {
   asnDrawerOpen: boolean;
   viewAsnId: string | null;
+  viewAsnNeedsRefresh: boolean;
   printManifestRecord: AsnManagementRow | null;
   driverName: string;
   statusFilter: string | undefined;
